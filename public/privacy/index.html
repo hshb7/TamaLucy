@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff4e8" />
+    <meta name="description" content="What TamaLucy keeps, where it goes, and how to get help." />
+    <link rel="icon" type="image/png" href="../icons/favicon.png" />
+    <title>TamaLucy: privacy policy &amp; support</title>
+    <style>
+      :root {
+        --bg: #fff4e8;
+        --card: #fffaf3;
+        --ink: #5b3a31;
+        --ink-soft: #7d5a4c;
+        --line: #5b3a31;
+        --link: #a8405c;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: max(24px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+        background: var(--bg);
+        color: var(--ink);
+        font: 17px/1.6 ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      main {
+        max-width: 700px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 16px 0 24px;
+      }
+      header img {
+        width: 64px;
+        height: 64px;
+        border: 3px solid var(--line);
+        image-rendering: pixelated;
+      }
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.2;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 21px;
+        line-height: 1.3;
+      }
+      h3 {
+        margin: 20px 0 4px;
+        font-size: 17px;
+      }
+      p,
+      ul {
+        margin: 0 0 12px;
+      }
+      ul {
+        padding-left: 22px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      section {
+        margin-bottom: 20px;
+        padding: 20px;
+        background: var(--card);
+        border: 3px solid var(--line);
+      }
+      section > :last-child {
+        margin-bottom: 0;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 3px;
+      }
+      .soft {
+        margin: 0;
+        color: var(--ink-soft);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="../">← TamaLucy</a>
+      <header>
+        <img src="../icons/icon-192.png" alt="" />
+        <div>
+          <h1>Privacy policy &amp; support</h1>
+          <p class="soft">Last updated December 23, 2026</p>
+        </div>
+      </header>
+
+      <section>
+        <h2>The short version</h2>
+        <ul>
+          <li>TamaLucy has no ads, no analytics and no tracking, and your data is never sold.</li>
+          <li>Your fox lives on your device. If you sign in or connect a mailbox code, a copy is kept in the cloud so it follows you to your other devices.</li>
+          <li>Weather, calendars, Canvas, music and the study buddy are optional. Each one is off until you use it.</li>
+        </ul>
+        <p>This policy covers the TamaLucy website and the TamaLucy apps for iPhone and Mac. Need help instead? Go to <a href="#support">support</a>.</p>
+      </section>
+
+      <section>
+        <h2>What stays on your device</h2>
+        <p>TamaLucy saves its data in the app’s own storage. These things are not part of the cloud copy:</p>
+        <ul>
+          <li>the calendars you linked, their events and their private addresses</li>
+          <li>your Canvas access token, and your sign-ins for Google Calendar, Outlook and Spotify</li>
+          <li>your playlist choice and which reminders you want; reminders are scheduled by your device, not sent from a server</li>
+          <li>a focus session while it’s running, and what your widget and the Dynamic Island show</li>
+          <li>on a Mac, the apps you picked as distracting</li>
+        </ul>
+        <p>Some of these are sent out when a feature needs them, as described under “Optional features”.</p>
+      </section>
+
+      <section>
+        <h2>Your account and the cloud copy</h2>
+        <p>If you create an account, we keep your email address. If you sign in with Google, Google also shares your name and profile picture. Passwords are handled by our database provider, Supabase, and stored only in scrambled (hashed) form.</p>
+        <p>When you’re signed in, or connected with a mailbox code, this is saved to our database at <a href="https://supabase.com/privacy">Supabase</a>:</p>
+        <ul>
+          <li>your fox and everything about it, the name you gave yourself, your birthday if you set it, and your settings</li>
+          <li>your classes, exams and deadlines, flashcards, and focus history. This includes exams and deadlines that TamaLucy found in a linked calendar or in Canvas.</li>
+          <li>the small pixel-art version of the photo on your fox’s wall, if you added one. The original photo is never uploaded for this.</li>
+          <li>the place you chose for the weather, rounded to about a kilometre</li>
+          <li>letters written to you through your mailbox, and how many times a day you used the features that go through our server</li>
+        </ul>
+        <p>Anyone who has your mailbox code can open your fox and read your letters, so treat it like a password.</p>
+      </section>
+
+      <section>
+        <h2>Optional features</h2>
+
+        <h3>Weather at the window</h3>
+        <p>The city you search for, or your location if you tap “use my location”, is used to get the weather from <a href="https://open-meteo.com/en/terms">Open-Meteo</a>. It receives the rounded coordinates, or the place name you typed, and no account details.</p>
+
+        <h3>Calendars</h3>
+        <p>In the apps, TamaLucy reads the calendars you pick directly on your device, after you allow it. On the web you can sign in to Google Calendar or Outlook, and events go straight from Google or Microsoft to your browser. To finish or renew a Google sign-in, our server passes your sign-in tokens on to Google without storing them.</p>
+        <p>If you link a calendar by its address, our server fetches it for you and passes it on without storing it. If you turn it on, finished focus sessions are written to the calendar you choose. Calendar data is used only to show your events, exams and deadlines. It is not used for advertising.</p>
+
+        <h3>Canvas</h3>
+        <p>Your access token and requests pass through our server on their way to your school’s Canvas, because browsers can’t contact Canvas directly. Our server doesn’t store them. TamaLucy reads your name, courses, assignments and due dates.</p>
+
+        <h3>Music</h3>
+        <p>If you link Spotify, TamaLucy reads your display name, whether you have Premium, your playlists and your available devices, and starts or pauses your playlist. This goes directly between your device and <a href="https://www.spotify.com/legal/privacy-policy/">Spotify</a>. Apple Music playlists are read and played on your device.</p>
+
+        <h3>Study buddy (Claude)</h3>
+        <p>The study buddy uses Claude, an AI model made by Anthropic. When you ask it to make cards, ask a question or check an answer, we send Anthropic what that request needs: the notes, PDFs or photos you chose, or the class name, your flashcards for it, the question and your answer, along with your fox’s name. Your email address and mailbox code are not sent to Anthropic.</p>
+        <p>We don’t store the notes or files you send. Anthropic handles them under its own <a href="https://www.anthropic.com/legal/privacy">privacy policy</a>. Don’t send anything you wouldn’t want to share, such as confidential client or patient information.</p>
+
+        <h3>Camera and photos</h3>
+        <p>TamaLucy only gets the photos you pick or take, for the picture on the wall or for the study buddy.</p>
+      </section>
+
+      <section>
+        <h2>Who else handles your data</h2>
+        <p>We share data only with the services named on this page, only to run the feature you’re using, or if the law requires it. The website is hosted on <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>. Like any online service, these providers can see technical details such as your IP address when your device contacts them, and they may process data in other countries.</p>
+      </section>
+
+      <section id="your-choices">
+        <h2>Keeping and deleting your data</h2>
+        <ul>
+          <li><b>On your device:</b> “sign out” in settings clears your fox and your linked accounts from that device. Deleting the iPhone app removes its data from your phone.</li>
+          <li><b>In the cloud:</b> your account and cloud copy are kept until you ask us to delete them. Signing out, “start over” and deleting the app don’t remove them. Ask through <a href="#support">support</a>, and we’ll delete your account, cloud copy and letters.</li>
+          <li><b>Linked accounts:</b> you can disconnect each one in settings, or remove TamaLucy’s access in your Google, Microsoft or Spotify account. A Canvas token can be deleted in Canvas.</li>
+          <li><b>Permissions:</b> calendar, camera, music and notification access can be changed at any time in your device’s Settings.</li>
+        </ul>
+        <p>You can also ask for a copy of your data or a correction to it.</p>
+      </section>
+
+      <section>
+        <h2>Children</h2>
+        <p>TamaLucy is made for students and isn’t directed at children under 13. We don’t knowingly collect their data. If you think a child has given us some, contact us and we’ll delete it.</p>
+      </section>
+
+      <section>
+        <h2>Changes</h2>
+        <p>If this policy changes, the new version will be posted here with a new date at the top.</p>
+      </section>
+
+      <section id="support">
+        <h2>Support</h2>
+        <p>For help, a bug, or a privacy or deletion request, <a href="https://github.com/hshb7/TamaLucy/issues/new">open an issue on GitHub</a>.</p>
+        <p>Issues are public, so please leave out your email address, mailbox code and anything else personal. For a privacy or deletion request, just say that you have one and we’ll arrange a private way to finish it.</p>
+        <h3>Quick fixes</h3>
+        <ul>
+          <li><b>No fox in the Dynamic Island:</b> turn on Live Activities in Settings → TamaLucy. On iPhones without a Dynamic Island, the countdown is on the lock screen.</li>
+          <li><b>The widget shows a plain fox:</b> open TamaLucy once so it can send the widget your style.</li>
+          <li><b>Your fox isn’t on a new device:</b> sign in there with the same account, or enter the same mailbox code.</li>
+          <li><b>Forgot your password:</b> tap “forgot your password?” on the sign-in screen.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
