@@ -128,7 +128,7 @@ function StudiesSection() {
   )
 }
 
-/** Native apps only: on the iPhone, Screen Time locks her distracting apps; on the Mac, the fox pops up over them. */
+/** Native apps only: on the iPhone, Screen Time locks her distracting apps (when the build has it: ios/screen-time.yml); on the Mac, the fox pops up over them. */
 function BlockingSection() {
   const game = useGame()
   const [status, setStatus] = useState<BlockingStatus | null>(null)
@@ -175,6 +175,9 @@ function BlockingSection() {
   )
 }
 
+/** Privacy policy + support (public/privacy). The apps open the published page in the browser. */
+const PRIVACY_URL = isNativeApp ? 'https://hshb7.github.io/TamaLucy/privacy/' : './privacy/index.html'
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 function BirthdayField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -208,7 +211,7 @@ export type SettingsTab = 'fox' | 'study' | 'focus' | 'account'
 export const settingsTabs = (fox: string): { id: SettingsTab; label: string; blurb: string }[] => [
   { id: 'fox', label: fox.toLowerCase(), blurb: `names, how much looking after ${fox} needs, the weather outside, your widget` },
   { id: 'study', label: 'study', blurb: 'what you study, the study buddy, exams and deadlines from your calendar and Canvas' },
-  { id: 'focus', label: 'focus', blurb: 'leaving the app, distracting apps, breaks, music and reminders' },
+  { id: 'focus', label: 'focus', blurb: nativePlatform === 'mac' ? 'leaving the app, distracting apps, breaks, music and reminders' : 'leaving the app, breaks, music and reminders' },
   { id: 'account', label: 'account', blurb: 'sign in so your fox follows you, your mailbox, backups, installing' },
 ]
 
@@ -365,6 +368,10 @@ export function SettingsScreen({ onBack, onWidget, onStudy, tab, onTab, showTabs
 
       <p className="muted center credits">
         made with love{GIFT.from ? ` by ${GIFT.from}` : ''} for {game.owner} ♡
+        <br />
+        <a className="link inline" href={PRIVACY_URL}>
+          privacy &amp; support
+        </a>
       </p>
 
       {tips && <LockTips onClose={() => setTips(false)} />}
