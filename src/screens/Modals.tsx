@@ -7,6 +7,7 @@ import { adventures } from '../game/content.ts'
 import { dismissPostcard, readNote } from '../game/logic.ts'
 import type { Note, Postcard } from '../game/state.ts'
 import { setGame, useGame } from '../game/store.ts'
+import { nativePlatform } from '../native.ts'
 import { formatDuration } from '../hooks.ts'
 import { Modal } from '../ui/bits.tsx'
 import { FoxPortrait } from '../ui/FoxPortrait.tsx'
@@ -156,12 +157,16 @@ export function LockTips({ onClose }: { onClose: () => void }) {
         <li>In this app, triple-click the side button → Start.</li>
         <li>When you&rsquo;re done, triple-click again and enter the passcode.</li>
       </ol>
-      <h3>Android: App pinning</h3>
-      <ol>
-        <li>Settings → Security → App pinning (or &ldquo;Pin app&rdquo;) → on.</li>
-        <li>Open Recents, tap this app&rsquo;s icon → Pin.</li>
-        <li>To unpin, hold Back + Overview (or swipe up and hold).</li>
-      </ol>
+      {nativePlatform !== 'ios' && (
+        <>
+          <h3>Android: App pinning</h3>
+          <ol>
+            <li>Settings → Security → App pinning (or &ldquo;Pin app&rdquo;) → on.</li>
+            <li>Open Recents, tap this app&rsquo;s icon → Pin.</li>
+            <li>To unpin, hold Back + Overview (or swipe up and hold).</li>
+          </ol>
+        </>
+      )}
       <p className="muted">tip: the screen stays awake during focus, so the fox won&rsquo;t think you left.</p>
       <button className="btn btn-pink" onClick={onClose}>
         got it

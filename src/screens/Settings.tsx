@@ -212,7 +212,7 @@ export const settingsTabs = (fox: string): { id: SettingsTab; label: string; blu
   { id: 'fox', label: fox.toLowerCase(), blurb: `names, how much looking after ${fox} needs, the weather outside, your widget` },
   { id: 'study', label: 'study', blurb: 'what you study, the study buddy, exams and deadlines from your calendar and Canvas' },
   { id: 'focus', label: 'focus', blurb: nativePlatform === 'mac' ? 'leaving the app, distracting apps, breaks, music and reminders' : 'leaving the app, breaks, music and reminders' },
-  { id: 'account', label: 'account', blurb: 'sign in so your fox follows you, your mailbox, backups, installing' },
+  { id: 'account', label: 'account', blurb: `sign in so your fox follows you, your mailbox, backups${isNativeApp ? '' : ', installing'}` },
 ]
 
 interface SettingsProps {
@@ -355,9 +355,11 @@ export function SettingsScreen({ onBack, onWidget, onStudy, tab, onTab, showTabs
 
             <section className="px-box card">
               <CardHead title="this device" />
-              <button className="link" onClick={() => setInstall(true)}>
-                install {GIFT.appName} on your iPhone or Mac →
-              </button>
+              {!isNativeApp && (
+                <button className="link" onClick={() => setInstall(true)}>
+                  install {GIFT.appName} on your iPhone or Mac →
+                </button>
+              )}
               <button className="link danger" onClick={() => setReset(1)}>
                 start over…
               </button>
