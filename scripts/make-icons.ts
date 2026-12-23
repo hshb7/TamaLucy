@@ -62,9 +62,9 @@ const catalog = (dir: URL) => {
   mkdirSync(dir, { recursive: true })
   writeFileSync(new URL('Contents.json', dir), JSON.stringify({ info: { author: 'xcode', version: 1 } }, null, 2) + '\n')
 }
-// app icon: one 1024px image, iOS makes the rest (no transparency allowed)
+// app icon: one 1024px image, iOS makes the rest (the App Store refuses a file with an alpha channel)
 catalog(new URL('App/Assets.xcassets/', ios))
-imageset(new URL('App/Assets.xcassets/AppIcon.appiconset/', ios), 'icon-1024.png', icon(1024, 26, BG, true), 'icon')
+imageset(new URL('App/Assets.xcassets/AppIcon.appiconset/', ios), 'icon-1024.png', iconRaster(1024, 26, BG, true).png(true), 'icon')
 // fox heads on a transparent background, shown with pixel-sharp scaling
 const foxHead = (face: Face) => {
   const s = head(face)

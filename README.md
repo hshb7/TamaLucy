@@ -157,8 +157,9 @@ URL. That adds a 6-second focus length and a 12-second break/adventure length
 
 **Real iPhone and Mac apps.** [`ios/`](ios/README.md) wraps the same app as native apps,
 built with Xcode and your Apple Developer account:
-- **iPhone:** the fox in her Dynamic Island, and her distracting apps locked while she
-  focuses (Screen Time).
+- **iPhone:** the fox in her Dynamic Island and a widget on her home screen. Locking her
+  distracting apps while she focuses (Screen Time) comes after v1.0; see
+  [`ios/README.md`](ios/README.md#screen-time-v11).
 - **Mac:** the fox and a countdown at the notch (a Dynamic Island for the Mac: hover
   it for the details) and in the menu bar, her widget on the desktop, and a fox that pops
   up over her distracting apps during focus. You send it to her as a normal Mac app.
@@ -530,7 +531,8 @@ scripts/
 supabase/migrations/ the database: letters, the cloud save, daily caps, and the functions that guard them
 supabase/functions/  study-buddy (Claude, behind her mailbox code), canvas-proxy (the Canvas relay),
                      calendar-feed (reads a calendar's address), google-auth (the token step of "sign in with Google")
-ios/                 the native iPhone + Mac apps: Dynamic Island, Screen Time blocking, the widget, the Mac's notch island + menu bar fox (see ios/README.md)
+public/privacy/      the privacy policy and support page, served at /privacy/ on the site
+ios/                 the native iPhone + Mac apps: Dynamic Island, the widget, Screen Time blocking (after v1.0), the Mac's notch island + menu bar fox (see ios/README.md)
 ```
 
 The sprites are text grids (one character per pixel, colours in

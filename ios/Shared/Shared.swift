@@ -1,8 +1,10 @@
 // Shared by the app and its Screen Time extensions (shield screen, shield
 // button, activity monitor). They talk through the App Group's UserDefaults.
-import DeviceActivity
 import Foundation
+#if SCREEN_TIME
+import DeviceActivity
 import ManagedSettings
+#endif
 
 enum Shared {
     /// The App Group (group.<APP_ID>), read from each target's Info.plist.
@@ -24,6 +26,7 @@ enum Shared {
     static let timesUpNotification = "timesUp"
 }
 
+#if SCREEN_TIME
 extension ManagedSettingsStore.Name {
     /// Everything blocked for a focus session lives in this one store.
     static let focus = Self("focus")
@@ -32,3 +35,4 @@ extension ManagedSettingsStore.Name {
 extension DeviceActivityName {
     static let focus = Self("focus")
 }
+#endif
