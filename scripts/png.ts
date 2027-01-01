@@ -26,18 +26,19 @@ function chunk(type: string, data: Uint8Array): Buffer {
   return Buffer.concat([len, td, crc])
 }
 
-/** Encode RGBA pixels (w*h*4) as a PNG file buffer. */
-export function encodePng(w: number, h: number, rgba: Uint8Array): Buffer {
-  const raw = Buffer.alloc((w * 4 + 1) * h)
-  for (let y = 0; y < h; y++) {
-    raw[y * (w * 4 + 1)] = 0
-    Buffer.from(rgba.buffer, rgba.byteOffset + y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1)
-  }
+/** Encode RGBA pixels (w*h*4) as a PNG file buffer; `opaque` leaves the alpha channel out of the file. */
+export function encodePng(w: number, h: number, rgba: Uint8Array, opaque = false): Buffer {
+  const channels = opaque ? 3 : 4
+  const stride = w * channels + 1
+  const raw = Buffer.alloc(stride * h)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      for (let c = 0; c < channels; c++) raw[y * stride + 1 + x * channels + c] = rgba[(y * w + x) * 4 + c]
   const ihdr = Buffer.alloc(13)
   ihdr.writeUInt32BE(w, 0)
   ihdr.writeUInt32BE(h, 4)
   ihdr[8] = 8
-  ihdr[9] = 6
+  ihdr[9] = opaque ? 2 : 6
   const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
   return Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', new Uint8Array())])
 }
@@ -77,7 +78,7 @@ export class Raster {
         if (c) this.fill(x + sx * scale, y + sy * scale, scale, scale, c)
       }
   }
-  png() {
-    return encodePng(this.w, this.h, this.data)
+  png(opaque = false) {
+    return encodePng(this.w, this.h, this.data, opaque)
   }
 }

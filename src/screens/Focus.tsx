@@ -4,7 +4,7 @@ import { ellipse } from '../art/painter.ts'
 import { giveUp } from '../game/logic.ts'
 import { setGame, useGame } from '../game/store.ts'
 import { formatClock, useNow, useWakeLock } from '../hooks.ts'
-import { nativePlatform } from '../native.ts'
+import { native, nativePlatform } from '../native.ts'
 import { Modal } from '../ui/bits.tsx'
 import { PixelCanvas } from '../ui/PixelCanvas.tsx'
 import { drawFox, spawn, stepParticles, type Particle } from '../ui/foxDraw.ts'
@@ -36,6 +36,11 @@ export function FocusScreen() {
   const parts = useRef<Particle[]>([])
   const lastSpark = useRef(0)
   const wake = useWakeLock(true)
+  // iPhone: are her distracting apps really locked? (only with Screen Time, and only once she chose some)
+  const [appsLocked, setAppsLocked] = useState(false)
+  useEffect(() => {
+    if (nativePlatform === 'ios') void native.blockingStatus().then((s) => setAppsLocked(s.available && s.authorized && s.count > 0))
+  }, [])
 
   // background sound for the session
   const ambient = game.settings.ambient
@@ -142,7 +147,7 @@ export function FocusScreen() {
         {game.settings.leaveMode === 'strict'
           ? `leaving the app for more than ${game.settings.graceSeconds}s will distract ${f}!`
           : game.settings.leaveMode === 'free'
-            ? nativePlatform === 'ios'
+            ? appsLocked
               ? `your distracting apps are locked till then. ${f} will call you when time’s up.`
               : nativePlatform === 'mac'
                 ? `go study in any app. ${f} keeps an eye out for your distracting ones, and calls you when time’s up.`

@@ -65,7 +65,7 @@ function call<T>(cmd: string, args: Record<string, unknown> = {}, fallback: T, p
 }
 
 export interface BlockingStatus {
-  /** Screen Time is available (native app, iOS 16+). */
+  /** This build can block or watch apps: the Mac app, or an iPhone build with Screen Time (ios/screen-time.yml). */
   available: boolean
   /** She allowed Screen Time access. */
   authorized: boolean
@@ -143,7 +143,7 @@ export const native = {
   },
   /**
    * A focus session is running (or its end time moved): show it in the
-   * Dynamic Island, block her chosen apps until it ends, and schedule the
+   * Dynamic Island, block her chosen apps until it ends (if it can), and schedule the
    * "time's up" notification. Safe to call again with the same session.
    */
   focusStarted(s: { startedAt: number; endsAt: number; label: string; fox: string }) {

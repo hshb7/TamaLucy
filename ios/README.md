@@ -5,7 +5,7 @@ two apps, and the same fox on both (her mailbox code signs her in on each).
 
 ## iPhone
 
-The iPhone app can do the two things a website can't:
+The iPhone app can do things a website can't:
 
 - **The fox in the Dynamic Island** (and on the lock screen) with a live countdown
   while she focuses. Needs an iPhone with a Dynamic Island (iPhone 14 Pro and later,
@@ -14,14 +14,15 @@ The iPhone app can do the two things a website can't:
   of her wallpaper (or a colour), with today's focus, a class's hours, days to her next
   exam, her streak or her acorns, plus a line she writes herself. She styles it in the app
   (Settings → *your widget*, or Decor), and the Dynamic Island uses the same style.
-- **Her distracting apps locked during focus.** She picks them once (Settings →
+- **Her distracting apps locked during focus** (not in v1.0; see [Screen Time](#screen-time-v11)).
+  She picks them once (Settings →
   *block distracting apps*). While the timer runs they open to a fox screen instead:
   *"Mochi is studying ✿ … back to studying"*. *"use it anyway"* unlocks the app and
   ends the session, and the fox is sad when she comes back. Other apps (her readings,
   notes) keep working.
 
 The widget and the Dynamic Island need iOS 17 or later; the Mac app, macOS 14 (Sonoma) or later. Blocking apps uses Apple's Screen Time: she approves it with Face ID, and the app never sees
-which apps she uses. Nothing about her phone is sent anywhere.
+which apps she uses.
 
 Everything else (the fox, acorns, letters, syncing) is the web app inside, so it's the
 same fox as on her Mac.
@@ -56,8 +57,10 @@ Instead:
 ## What's in here
 
 ```
-project.yml        the Xcode project, described for XcodeGen (you set APP_ID + team here)
-App/               the iPhone app: a full-screen web view + FocusBridge (Dynamic Island, blocking, haptics)
+project.yml        the Xcode project, described for XcodeGen (APP_ID + team are here)
+screen-time.yml    the same project plus app blocking (Screen Time)
+ExportOptions.plist  how the TestFlight workflow signs and uploads
+App/               the iPhone app: a full-screen web view + FocusBridge (Dynamic Island, haptics) and ScreenTime (blocking)
 Mac/               the Mac app: window, menu bar fox (FocusCenter), the island at the notch, the fox over distracting apps
 Widget/            the home screen / desktop widget and the Live Activity (Dynamic Island + lock screen)
 WidgetMac/         the Mac's widget bundle (the widget itself is shared with the iPhone's)
@@ -84,7 +87,7 @@ You need a Mac with **Xcode 15 or later**, your **paid Apple Developer account**
    npm run build
    ```
    If you keep personal letters in `src/gift.local.ts`, this is the build that includes them.
-3. **Set your ids** in `ios/project.yml`:
+3. **Set your ids** in `ios/project.yml` (they're filled in; change them to build under another account):
    - `APP_ID`: your own reverse-DNS id, e.g. `com.yourname.tamalucy`
    - `DEVELOPMENT_TEAM`: your Team ID (developer.apple.com → Account → Membership details)
 4. **Generate and open the project:**
@@ -96,12 +99,10 @@ You need a Mac with **Xcode 15 or later**, your **paid Apple Developer account**
    (`npm run ios` does steps 2 and 4 in one go.)
 5. **Run it on her iPhone.** Plug her iPhone into the Mac, pick it as the run
    destination at the top of Xcode, and press ▶. Signing is automatic: Xcode registers
-   the app, its four extensions, the App Group (the app and the widget share it) and the
-   Family Controls capability for you. The first time, her iPhone asks to turn on **Developer Mode** (Settings →
+   the app, its widget and the App Group they share for you. The first time, her iPhone asks to turn on **Developer Mode** (Settings →
    Privacy & Security → Developer Mode) and restarts.
 6. **On her phone:** open TamaLucy, sign in with her mailbox code (first screen →
-   *"i already have my fox on another device"*), then Settings → **block distracting
-   apps** → choose apps. Start a focus session and the fox moves into the Dynamic Island.
+   *"i already have my fox on another device"*). Start a focus session and the fox moves into the Dynamic Island.
 7. **The widget:** touch and hold the home screen → **+** → search *TamaLucy* → small or
    medium → *Add Widget*. It updates whenever she opens the app.
 
@@ -133,20 +134,62 @@ sets up with automatic signing). It needs macOS 14 (Sonoma) or later.
 
 To update it later: `npm run build`, Archive and export again, send the new app.
 
-## TestFlight instead (no cable, installs like a normal app)
+## TestFlight and the App Store
 
-Apple treats Screen Time as sensitive, so an app that uses it can go through TestFlight or
-the App Store only after Apple approves the **Family Controls (Distribution)** entitlement:
+[`.github/workflows/ios-testflight.yml`](../.github/workflows/ios-testflight.yml) builds the
+iPhone app and uploads it to TestFlight on every push to the main line, or on demand
+(Actions → *iOS TestFlight* → *Run workflow*). The build number is the workflow's run
+number, so each upload gets its own.
 
-1. Request it at <https://developer.apple.com/contact/request/family-controls-distribution>
-   for each bundle id that uses it: `APP_ID`, `APP_ID.shield`, `APP_ID.shield-action` and
-   `APP_ID.monitor` (not `.widget`). It usually takes a few days to a few weeks.
-2. Once approved, in Xcode: Product → Archive → Distribute App → TestFlight & App Store.
-3. In App Store Connect → TestFlight, add her as an internal tester (her Apple ID
-   email). She installs the **TestFlight** app and accepts the invite. Builds last 90 days;
-   upload a new one to keep going.
+**Set it up once:**
 
-The Dynamic Island part needs no approval.
+1. **The app record.** App Store Connect → Apps → **+** → New App: iOS, bundle id
+   `com.hshb7.tamalucy`. If the bundle id isn't in the list, register it first at
+   developer.apple.com → Identifiers.
+2. **An API key.** App Store Connect → Users and Access → Integrations → App Store Connect
+   API → Team Keys → **+**, with the **Admin** role (Apple lets only Admin keys sign for the
+   App Store this way). Download the `.p8`; Apple offers it only once.
+3. **Three repository secrets** (GitHub → Settings → Secrets and variables → Actions):
+
+   | secret | what goes in it |
+   |---|---|
+   | `APP_STORE_CONNECT_KEY_ID` | the Key ID, from the key's row |
+   | `APP_STORE_CONNECT_ISSUER_ID` | the Issuer ID, above the list of keys |
+   | `APP_STORE_CONNECT_PRIVATE_KEY` | the whole `.p8` file, `BEGIN` and `END` lines included |
+4. **A device on the team.** The archive step signs with a development profile, and Apple
+   makes one only if the team has at least one iPhone registered (running the app from
+   Xcode once does it).
+
+Then add testers in App Store Connect → TestFlight. Builds last 90 days; upload a new one to
+keep going. In the listing, both the privacy policy and support URL are
+<https://hshb7.github.io/TamaLucy/privacy/> (the page is `public/privacy/index.html`). If you
+change what the app collects, update that page, `App/PrivacyInfo.xcprivacy` and the App
+Privacy answers in App Store Connect together.
+
+**When something goes wrong:**
+
+- *"Your team has no devices"* → step 4.
+- *"Cloud signing permission error"* → the key isn't an Admin key.
+- *"maximum number of certificates"* → each run starts on a clean Mac and makes a new
+  development certificate. Revoke the old *Created via API* ones at developer.apple.com →
+  Certificates.
+- *"train version … is closed"* → that version is already on the App Store: raise
+  `MARKETING_VERSION` in `project.yml`.
+
+## Screen Time (v1.1)
+
+Version 1.0 has no app blocking. Apple treats Screen Time as sensitive, and refuses TestFlight
+and App Store uploads that use it until it approves the **Family Controls (Distribution)**
+entitlement. The code is all here, behind the `SCREEN_TIME` flag: `screen-time.yml` adds
+the flag, the entitlement and the three extensions on top of `project.yml`. In a build without
+it, the app hides the *block distracting apps* setting.
+
+- **On your own phone, from Xcode, any time:** `xcodegen --spec screen-time.yml` instead of
+  `xcodegen` in step 4 above. Then Settings → **block distracting apps** → choose apps.
+- **For the App Store:** request the entitlement at
+  <https://developer.apple.com/contact/request/family-controls-distribution> for `APP_ID`,
+  `APP_ID.shield`, `APP_ID.shield-action` and `APP_ID.monitor` (not `.widget`). Once it's
+  approved, change `xcodegen` to `xcodegen --spec screen-time.yml` in the workflow.
 
 ## What the apps ask permission for
 
@@ -158,6 +201,7 @@ before, and the apps work without any of them.
 | **Calendar** (settings → your calendar) | Calendars, full access (EventKit) | Calendars (EventKit) + the `calendars` sandbox entitlement |
 | **Music** (settings → music with the timer) | Media & Apple Music (MediaPlayer, her library's playlists) | Automation: "TamaLucy wants to control Music / Spotify" (AppleScript; `automation.apple-events` + a temporary exception for those two apps in `Mac.entitlements`) |
 | **Notifications** (settings → notifications) | Notifications | Notifications |
+| **Camera** (*take photo* for the wall or the study buddy) | Camera | not used |
 
 The usage descriptions live in `project.yml`, so after pulling a change to it
 run `xcodegen` again before building. The Mac app is not on the App Store, so
@@ -174,9 +218,9 @@ scripting access group instead.
   FocusWidget target → *Signing & Capabilities* and check *App Groups* lists `group.<APP_ID>`.
 - **No fox in the Dynamic Island** → Settings → TamaLucy → *Live Activities* on. On iPhones
   without a Dynamic Island it appears on the lock screen.
-- **"choose apps" does nothing** → Screen Time must be allowed: Settings → Screen Time →
+- **"choose apps" does nothing** (Screen Time builds) → Screen Time must be allowed: Settings → Screen Time →
   on; then try again and approve with Face ID.
-- **A blocked app stays locked after "use it anyway"** → open TamaLucy once; it ends the
+- **A blocked app stays locked after "use it anyway"** (Screen Time builds) → open TamaLucy once; it ends the
   session and lifts every block. (A known Screen Time quirk in some builds:
   <https://developer.apple.com/forums/thread/807934>.)
 - **Debugging the web part** → on the Mac, Safari → Settings → Advanced → *Show features for

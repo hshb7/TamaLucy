@@ -1,0 +1,109 @@
+# The iPhone app with Screen Time: her distracting apps locked while she focuses.
+# Everything in project.yml, plus the SCREEN_TIME compile flag, the Family Controls
+# entitlement and the three Screen Time extensions.
+#
+#   xcodegen --spec screen-time.yml
+#
+# It runs from Xcode on a phone of yours any time. TestFlight and the App Store take it
+# only after Apple approves Family Controls (Distribution); see ios/README.md.
+name: TamaLucy
+include:
+  - project.yml
+
+targets:
+  TamaLucy:
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SCREEN_TIME
+    entitlements:
+      properties:
+        com.apple.developer.family-controls: true
+    dependencies:
+      - target: ShieldConfiguration
+      - target: ShieldAction
+      - target: ActivityMonitor
+
+  # the screen she sees when she opens a blocked app
+  ShieldConfiguration:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Shield
+      - path: Shared/Shared.swift
+      - path: Shared/Fox.xcassets
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SCREEN_TIME
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).shield
+    info:
+      path: Shield/Info.plist
+      properties:
+        CFBundleDisplayName: TamaLucy
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        TLAppGroup: group.$(APP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: Shield/Shield.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - group.$(APP_ID)
+
+  # the buttons on that screen ("back to studying" / "use it anyway")
+  ShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShieldAction
+      - path: Shared/Shared.swift
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SCREEN_TIME
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).shield-action
+    info:
+      path: ShieldAction/Info.plist
+      properties:
+        CFBundleDisplayName: TamaLucy
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        TLAppGroup: group.$(APP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    entitlements:
+      path: ShieldAction/ShieldAction.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - group.$(APP_ID)
+
+  # unlocks her apps when the time is up, even if TamaLucy was closed
+  ActivityMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Monitor
+      - path: Shared/Shared.swift
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SCREEN_TIME
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).monitor
+    info:
+      path: Monitor/Info.plist
+      properties:
+        CFBundleDisplayName: TamaLucy
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        TLAppGroup: group.$(APP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).DeviceActivityMonitorExtension
+    entitlements:
+      path: Monitor/Monitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - group.$(APP_ID)

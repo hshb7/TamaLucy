@@ -1,0 +1,108 @@
+# Builds the iPhone app and uploads it to App Store Connect (TestFlight) on every
+# push to the main line, and on demand from the Actions tab. One-time setup
+# (the three secrets, the app record) is in ios/README.md → TestFlight.
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/eager-ptolemy-678isn]
+
+permissions:
+  contents: read
+
+# one upload at a time; never stop one halfway
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check the App Store Connect secrets are set
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          missing=0
+          [ -n "$KEY_ID" ] || { echo "::error::The repository secret APP_STORE_CONNECT_KEY_ID isn't set"; missing=1; }
+          [ -n "$ISSUER_ID" ] || { echo "::error::The repository secret APP_STORE_CONNECT_ISSUER_ID isn't set"; missing=1; }
+          [ -n "$PRIVATE_KEY" ] || { echo "::error::The repository secret APP_STORE_CONNECT_PRIVATE_KEY isn't set"; missing=1; }
+          exit $missing
+
+      - uses: actions/checkout@v4
+
+      # Apple only takes builds made with the iOS 26 SDK or later, and this runner's default Xcode is 16
+      - name: Use the newest Xcode 26
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # ios/project.yml copies dist/ into the app as it is
+      - name: Build the web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen
+
+      - name: Write the App Store Connect key
+        env:
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          openssl pkey -in "$RUNNER_TEMP/AuthKey.p8" -noout || {
+            echo "::error::APP_STORE_CONNECT_PRIVATE_KEY isn't a valid key. Paste the whole .p8 file, BEGIN and END lines included."
+            exit 1
+          }
+
+      - name: Archive
+        working-directory: ios
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          xcodebuild archive \
+            -project TamaLucy.xcodeproj \
+            -scheme TamaLucy \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/TamaLucy.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }}
+
+      - name: Upload to TestFlight
+        working-directory: ios
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/TamaLucy.xcarchive" \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID"
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
