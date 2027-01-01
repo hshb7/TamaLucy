@@ -1,0 +1,11 @@
+---
+description: Use Lauren Tan (poteto)'s pstack workflow for all non-trivial work in this repo
+alwaysApply: true
+---
+# pstack is required in this repo
+
+- For any non-trivial task (feature, bug fix, refactor, investigation), work under pstack's `/poteto-mode`: pick the matching playbook, copy its steps into the todo list, and run the skills it calls for (`/architect`, `/typescript-best-practices`, `/interrogate`, `/blast-radius`, the `principle-*` skills, prove-it-works with real command output).
+- pstack source: https://github.com/cursor/plugins/tree/main/pstack (Cursor marketplace plugin id 9717366).
+- If only `setup-pstack` shows up as a loadable skill (common on cloud agents), the rest of the plugin is still on disk. Find it with `ls -d ~/.cursor/plugins/cache/*/9717366/*/skills` and read `poteto-mode/SKILL.md`, its `playbooks/`, and each skill it names directly, then follow them.
+- If no Task/subagent tool is available for panel steps (`/interrogate`, `/arena`), run the review passes yourself, one per reviewer role, and say in the PR that the panel ran single-model.
+- At the top of every PR body and final report, state whether pstack skills loaded normally, were read from the plugin cache, or were unavailable.
