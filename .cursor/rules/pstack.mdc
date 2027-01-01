@@ -7,8 +7,8 @@ alwaysApply: true
 The owner does not have unlimited credits. Match the effort to the task:
 
 - **Small** (config, rules files, copy, small UI tweaks, docs): skip `/poteto-mode` and any review panel. Make the change, run the relevant tests, and rely on CodeRabbit for review.
-- **Normal** (features, bug fixes, refactors): work under `/poteto-mode` with its matching playbook. Run `/interrogate` with ONE reviewer on a different vendor's model, not the full panel. Don't use `/arena` or `/swarm` unless asked.
-- **Risky** (anything touching the live phone line, `cloudflare/` deploys, money, security or secrets, or verdicts shown to users): full `/poteto-mode` plus the full `/interrogate` panel.
+- **Normal** (features, bug fixes, refactors): work under `/poteto-mode` with its matching playbook. Run `/interrogate` with ONE reviewer on `grok-4.7`, not the full panel. Don't use `/arena` or `/swarm` unless asked.
+- **Risky** (anything touching the live phone line, `cloudflare/` deploys, money, security or secrets, or verdicts shown to users): full `/poteto-mode` on `grok-4.7` plus a Grok-only `/interrogate` panel (all reviewers `grok-4.7`).
 
 If the task description names a tier, use that one.
 

@@ -11,7 +11,7 @@ bug-fix: grok-4.7
 perf-issue: grok-4.7
 hillclimb: grok-4.7
 judgment and prose: grok-4.7
-arena runners: claude-opus-5-5-medium-fast, gemini-4-neon-high
-arena cross-judge pool: gemini-4-neon-high
-swarm workers: claude-opus-5-5-medium-fast
-interrogate reviewers: gemini-4-neon-high
+arena runners: grok-4.7, grok-4.7
+arena cross-judge pool: grok-4.7
+swarm workers: grok-4.7
+interrogate reviewers: grok-4.7
