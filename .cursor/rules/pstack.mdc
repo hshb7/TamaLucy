@@ -1,11 +1,17 @@
 ---
-description: Use Lauren Tan (poteto)'s pstack workflow for all non-trivial work in this repo
+description: Use Lauren Tan (poteto)'s pstack workflow, sized to the task, in this repo
 alwaysApply: true
 ---
-# pstack is required in this repo
+# pstack in this repo, sized to save credits
 
-- For any non-trivial task (feature, bug fix, refactor, investigation), work under pstack's `/poteto-mode`: pick the matching playbook, copy its steps into the todo list, and run the skills it calls for (`/architect`, `/typescript-best-practices`, `/interrogate`, `/blast-radius`, the `principle-*` skills, prove-it-works with real command output).
-- pstack source: https://github.com/cursor/plugins/tree/main/pstack (Cursor marketplace plugin id 9717366).
-- If only `setup-pstack` shows up as a loadable skill (common on cloud agents), the rest of the plugin is still on disk. Find it with `ls -d ~/.cursor/plugins/cache/*/9717366/*/skills` and read `poteto-mode/SKILL.md`, its `playbooks/`, and each skill it names directly, then follow them.
-- If no Task/subagent tool is available for panel steps (`/interrogate`, `/arena`), run the review passes yourself, one per reviewer role, and say in the PR that the panel ran single-model.
-- At the top of every PR body and final report, state whether pstack skills loaded normally, were read from the plugin cache, or were unavailable.
+The owner does not have unlimited credits. Match the effort to the task:
+
+- **Small** (config, rules files, copy, small UI tweaks, docs): skip `/poteto-mode` and any review panel. Make the change, run the relevant tests, and rely on CodeRabbit for review.
+- **Normal** (features, bug fixes, refactors): work under `/poteto-mode` with its matching playbook. Run `/interrogate` with ONE reviewer on a different vendor's model, not the full panel. Don't use `/arena` or `/swarm` unless asked.
+- **Risky** (anything touching the live phone line, `cloudflare/` deploys, money, security or secrets, or verdicts shown to users): full `/poteto-mode` plus the full `/interrogate` panel.
+
+If the task description names a tier, use that one.
+
+pstack source: https://github.com/cursor/plugins/tree/main/pstack (Cursor marketplace plugin id 9717366). If only `setup-pstack` loads as a skill (common on cloud agents), the rest is still on disk. Find it with `ls -d ~/.cursor/plugins/cache/*/9717366/*/skills` and read `poteto-mode/SKILL.md`, its `playbooks/`, and each skill it names directly.
+
+At the top of every PR body, state the tier you used and whether pstack skills loaded normally, were read from the plugin cache, or were unavailable.
